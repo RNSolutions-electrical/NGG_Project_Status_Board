@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Northgate Project Status Board — V1.8</title>
+<style>
+:root{--ink:#152d4f;--blue:#173f70;--line:#173f70;--soft:#eef3f8;--red:#a83333;--green:#2f6b51;--gold:#9a6b14;--gray:#5d6670;--paper:#fff;--shadow:0 8px 30px rgba(0,0,0,.12)}
+*{box-sizing:border-box} body{margin:0;background:#e7e9ec;color:#17202a;font-family:Arial,Helvetica,sans-serif;overflow:auto}
+.toolbar{position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;padding:9px 12px;background:#111b27;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.toolbar .brand{font-weight:800;letter-spacing:.5px;margin-right:8px}.toolbar button,.toolbar label.btn{border:1px solid #738399;background:#fff;color:#152d4f;padding:7px 10px;border-radius:6px;font-weight:700;cursor:pointer;font-size:12px}.toolbar button:hover,.toolbar label.btn:hover{background:#eaf0f7}.toolbar .spacer{flex:1}.saved{font-size:12px;opacity:.85;white-space:nowrap}
+#boardWrap{padding:16px}.board{width:1800px;min-height:980px;margin:0 auto;background:var(--paper);box-shadow:var(--shadow);border:10px solid #15191f;padding:18px;transform-origin:top left}
+.grid-top{display:block}.section{border:2px solid var(--blue);background:#fff}.section-title{font-family:"Comic Sans MS","Segoe Print",cursive;font-size:24px;font-weight:700;color:var(--blue);padding:5px 10px;border-bottom:2px solid var(--blue);letter-spacing:.5px}.mini-title{font-family:"Comic Sans MS","Segoe Print",cursive;color:var(--blue);font-size:18px;font-weight:700;padding:5px 8px;border-bottom:2px solid var(--blue)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}th,td{border:1px solid var(--line);padding:2px;vertical-align:top}th{font-size:9px;text-transform:uppercase;letter-spacing:.3px;color:#243c5b;background:#f5f8fb;height:32px}td{height:38px}input,textarea,select{width:100%;border:0;background:transparent;font:inherit;color:inherit;outline:none;padding:3px}textarea{resize:none;min-height:34px}input[type=date]{font-size:9px}.currency{text-align:right}.actions{width:30px;text-align:center}.rowdel{border:0;background:transparent;color:#9d2c2c;font-size:18px;cursor:pointer;line-height:1}.addrow{margin:7px;border:1px dashed #6983a3;background:#f7f9fc;color:#173f70;border-radius:5px;padding:5px 9px;font-weight:700;cursor:pointer}
+.current th:nth-child(1){width:125px}.current th:nth-child(2){width:72px}.current th:nth-child(3){width:72px}.current th:nth-child(4){width:40px}.current th:nth-child(5){width:40px}.current th:nth-child(6){width:auto}.current th:nth-child(7){width:48px}.current th:nth-child(8){width:86px}.current th:nth-child(9),.current th:nth-child(10),.current th:nth-child(11){width:110px}.current th:nth-child(12){width:54px}
+.current td:nth-child(4),.current td:nth-child(5),.current td:nth-child(7){text-align:center;vertical-align:middle}
+.current td:nth-child(4) input,.current td:nth-child(5) input,.current td:nth-child(7) input{width:18px;height:18px;accent-color:#173f70}
+.item-list{display:flex;gap:3px;align-items:stretch;overflow-x:auto;min-height:34px;padding:1px}
+.item-chip{position:relative;min-width:82px;max-width:125px;border:1px solid #9db0c4;border-left:4px solid #315d8a;border-radius:4px;background:#f7f9fb;padding:3px 5px;cursor:pointer;font-size:9px;line-height:1.15;text-align:left}
+.item-chip:hover{background:#eaf1f8}.item-chip .item-date{font-weight:800;font-size:8px;color:#45596d}.item-chip .item-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-chip.red{border-left-color:#b51f2e;background:#fff0f1}.item-chip.green{border-left-color:#248348;background:#effaf2}.item-chip.gold{border-left-color:#c49316;background:#fff9e7}.item-chip.gray{border-left-color:#71808f;background:#f1f3f5}
+.item-add{flex:0 0 24px;border:1px dashed #7890a8;background:#fff;border-radius:4px;cursor:pointer;font-weight:900;color:#173f70}
+.detail-body{white-space:pre-wrap;background:#f6f8fa;border:1px solid #d4dde6;border-radius:6px;padding:10px;min-height:70px;margin:8px 0 14px;font-size:12px;line-height:1.35}
+.modal-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modal-actions{display:flex;justify-content:space-between;gap:8px;margin-top:12px}.modal-actions .right{display:flex;gap:8px}
+dialog label{display:block;font-size:11px;font-weight:700;color:#34495e}dialog input,dialog textarea,dialog select{box-sizing:border-box;width:100%}dialog textarea{min-height:95px;resize:vertical}
+.timeline{display:flex;gap:5px;align-items:stretch;overflow-x:auto;min-height:36px;padding:1px}.mile{position:relative;min-width:92px;max-width:145px;border-left:4px solid var(--blue);background:#f4f7fb;padding:3px 17px 3px 5px;border-radius:3px;font-size:9px}.mile.red{border-left-color:var(--red);background:#fff2f2}.mile.green{border-left-color:var(--green);background:#f0f8f4}.mile.gold{border-left-color:var(--gold);background:#fff8e8}.mile.gray{border-left-color:var(--gray);background:#f3f3f3}.mile .d{font-weight:800;font-size:9px}.mile .x{position:absolute;right:2px;top:1px;border:0;background:transparent;color:#8b3030;cursor:pointer}.timeline-add{flex:0 0 26px;border:1px dashed #7890ad;background:white;color:#173f70;cursor:pointer;border-radius:3px;font-weight:800}.timeline-empty{font-size:11px;color:#8a929a;padding:8px}
+.side-stack{display:grid;gap:12px}.notes{min-height:130px}.notes textarea{min-height:100px;padding:8px}.license-grid{display:grid;grid-template-columns:1fr 1fr}.license-grid>div{padding:7px;border-right:1px solid var(--blue);border-bottom:1px solid var(--blue)}.license-grid>div:nth-child(even){border-right:0}.license-grid label{display:block;font-size:10px;text-transform:uppercase;color:#5b6c80;font-weight:700}.license-grid input{font-weight:700}
+.bottom{display:grid;grid-template-columns:1.15fr .9fr 1fr;gap:14px;margin-top:14px}.board-footer{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.board-footer .notes{min-height:150px}.board-footer .notes textarea{min-height:112px}.stack{display:grid;gap:14px}.compact td{height:34px}.compact th{height:29px}.projected th:nth-child(1){width:150px}.projected th:nth-child(2){width:55px}.projected th:nth-child(3){width:85px}.projected th:nth-child(4),.projected th:nth-child(5){width:88px}.projected th:nth-child(7),.projected th:nth-child(8){width:75px}.projected th:last-child{width:28px}.bids th:last-child,.simple th:last-child,.manpower th:last-child{width:28px}.service textarea{min-height:31px}.manpower th:nth-child(1){width:95px}.manpower th:nth-child(2){width:115px}.manpower th:nth-child(3){width:115px}.manpower th:nth-child(4){width:85px}.manpower th:nth-child(5){width:auto}
+.display .toolbar{display:none}.display #boardWrap{padding:0;background:#111}.display .board{box-shadow:none;margin:0;border-width:8px}.display .edit-only,.display .rowdel,.display .timeline-add,.display .mile .x{display:none!important}.display input,.display textarea,.display select{pointer-events:none}.display td:has(input:placeholder-shown),.display td:has(textarea:placeholder-shown){background:#fff}
+@media(max-width:900px){.toolbar{flex-wrap:wrap}#boardWrap{padding:8px}.board{margin:0}}
+@media print{.toolbar,.edit-only,.rowdel,.timeline-add,.mile .x{display:none!important}body,#boardWrap{background:#fff;padding:0}.board{border:0;box-shadow:none;transform:none!important;width:100%;margin:0}}
+
+.current .job-cell textarea{width:100%;min-height:42px;box-sizing:border-box;border:0;background:transparent;resize:vertical;overflow-wrap:anywhere;white-space:pre-wrap;font:inherit;line-height:1.2;padding:3px}
+.current .pm-super-cell{padding:2px 5px!important;vertical-align:middle}
+.pm-super-wrap{display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-height:42px}
+.pm-super-wrap input{border:0!important;background:transparent!important;text-align:center;padding:3px 1px!important;font-size:9px}
+.pm-super-divider{width:68%;margin:1px auto;border-top:1px solid #8b98a5;height:0}
+
+
+.expand-job{width:24px;height:24px;padding:0;border:1px solid #7890a8;background:#fff;border-radius:4px;cursor:pointer;color:#173f70;font-weight:900}
+.expand-job:hover{background:#eaf1f8}
+#jobFocus{display:none;position:fixed;inset:0;z-index:5000;background:#eef2f5;overflow:hidden}
+#jobFocus.open{display:flex;flex-direction:column}
+.focus-head{height:52px;flex:0 0 52px;background:#173f70;color:white;display:flex;align-items:center;gap:12px;padding:0 16px;box-sizing:border-box}
+.focus-head h2{margin:0;font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.focus-head button{background:white;color:#173f70;border:0;border-radius:5px;padding:7px 12px;font-weight:800;cursor:pointer}
+.focus-body{flex:1;min-height:0;padding:10px;box-sizing:border-box;display:grid;grid-template-columns:180px 130px 110px 1fr;grid-template-rows:78px minmax(150px,1.5fr) minmax(125px,1fr);gap:8px}
+.focus-card{background:white;border:1px solid #aebbc8;border-radius:7px;padding:8px;min-width:0;min-height:0;overflow:hidden;box-sizing:border-box}
+.focus-card h3{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#173f70;margin:0 0 5px}
+.focus-card input,.focus-card textarea{box-sizing:border-box;width:100%;border:1px solid #c0cad4;border-radius:4px;padding:5px;font:inherit}
+.focus-project{grid-column:1;grid-row:1}.focus-pm{grid-column:2;grid-row:1}.focus-value{grid-column:3;grid-row:1}.focus-flags{grid-column:4;grid-row:1;display:flex;align-items:center;justify-content:space-around;gap:12px}
+.focus-critical{grid-column:1/5;grid-row:2}.focus-buyout{grid-column:1/2;grid-row:3}.focus-decisions{grid-column:2/4;grid-row:3}.focus-delays{grid-column:4;grid-row:3}
+.focus-project textarea{height:45px;resize:none}.focus-pm .pm-super-wrap{min-height:48px}.focus-pm .pm-super-wrap input{font-size:11px!important}
+.focus-flag{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:10px;font-weight:700}
+.focus-flag input[type=checkbox]{width:20px;height:20px;accent-color:#173f70}.focus-flag input[type=date]{width:130px;height:27px;font-size:10px}
+.focus-items{height:calc(100% - 18px);display:flex;gap:6px;align-items:stretch;overflow-x:auto;padding:2px;box-sizing:border-box}
+.focus-chip{min-width:130px;max-width:190px;height:100%;border:1px solid #9db0c4;border-left:5px solid #315d8a;border-radius:5px;background:#f7f9fb;padding:7px;cursor:pointer;text-align:left;overflow:hidden}
+.focus-chip.red{border-left-color:#b51f2e;background:#fff0f1}.focus-chip.green{border-left-color:#248348;background:#effaf2}.focus-chip.gold{border-left-color:#c49316;background:#fff9e7}.focus-chip.gray{border-left-color:#71808f;background:#f1f3f5}
+.focus-chip .fd{font-size:9px;font-weight:800;color:#566a7d}.focus-chip .ft{font-size:11px;font-weight:800;margin:2px 0 4px}.focus-chip .fp{font-size:9px;color:#536273;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.focus-add{min-width:42px;height:100%;border:1px dashed #7890a8;background:#fff;border-radius:5px;color:#173f70;font-size:20px;font-weight:900;cursor:pointer}
+
+
+/* V1.6 adaptive expanded-view sizing */
+.focus-items{
+  height:calc(100% - 18px);
+  display:grid;
+  grid-template-columns:repeat(var(--item-cols,1),minmax(0,1fr));
+  grid-template-rows:repeat(var(--item-rows,1),minmax(0,1fr));
+  gap:5px;
+  overflow:hidden;
+  padding:2px;
+  box-sizing:border-box;
+}
+.focus-chip{
+  min-width:0!important;
+  max-width:none!important;
+  width:100%;
+  height:100%;
+  padding:clamp(3px,0.5vw,7px);
+  overflow:hidden;
+}
+.focus-chip .fd{font-size:clamp(7px,0.65vw,9px)}
+.focus-chip .ft{font-size:clamp(8px,0.8vw,11px);white-space:normal;overflow-wrap:anywhere}
+.focus-chip .fp{
+  font-size:clamp(7px,0.68vw,9px);
+  line-height:1.15;
+  display:-webkit-box;
+  -webkit-line-clamp:var(--detail-lines,8);
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.focus-add{
+  min-width:0!important;
+  width:100%;
+  height:100%;
+  min-height:30px;
+  font-size:clamp(14px,1.5vw,20px);
+}
+
+
+/* V1.7 approved expanded-job dashboard layout */
+#jobFocus{background:#f3f6f9}
+.focus-head{height:48px;flex:0 0 48px;padding:0 14px}
+.focus-body{
+  flex:1;min-height:0;padding:8px;
+  display:grid;
+  grid-template-columns:1fr;
+  grid-template-rows:70px minmax(190px,1.65fr) repeat(3,minmax(105px,1fr));
+  gap:7px;
+  overflow:hidden;
+}
+.focus-summary{
+  display:grid;grid-template-columns:220px 205px 140px 110px 140px 1fr 210px;
+  gap:7px;min-width:0
+}
+.focus-summary .focus-card{height:70px}
+.focus-card{padding:7px;border-radius:6px;overflow:hidden}
+.focus-card h3{font-size:10px;margin:0 0 5px}
+.focus-project,.focus-pm,.focus-value,.focus-flags,.focus-critical,.focus-buyout,.focus-decisions,.focus-delays{grid-column:auto;grid-row:auto}
+.focus-flags{display:flex;align-items:center;justify-content:center}
+.focus-flag-card{display:flex;align-items:center;justify-content:center}
+.focus-flag{height:100%;justify-content:center}
+.focus-section{display:flex;flex-direction:column;min-height:0}
+.focus-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto}
+.focus-section-head h3{margin:0 0 5px}
+.focus-section-head .section-add{border:1px solid #b7c6d5;background:white;color:#173f70;border-radius:4px;padding:4px 9px;font-size:9px;font-weight:800;cursor:pointer}
+.focus-items{
+  flex:1;height:auto;min-height:0;
+  display:grid!important;
+  grid-template-columns:repeat(var(--count,1),minmax(0,1fr))!important;
+  grid-template-rows:1fr!important;
+  gap:7px;overflow:hidden;padding:0
+}
+.focus-chip{
+  min-width:0!important;max-width:none!important;width:100%;height:100%;
+  border:1px solid #c5d0db;border-left:4px solid #315d8a;border-radius:5px;
+  padding:6px 8px;background:white;text-align:left;overflow:hidden;
+  display:flex;flex-direction:column
+}
+.focus-chip .fd{font-size:clamp(7px,calc(11px - var(--density,0px)),10px);font-weight:800;color:#536b80}
+.focus-chip .ft{
+  font-size:clamp(8px,calc(12px - var(--density,0px)),12px);
+  font-weight:800;margin:3px 0 5px;white-space:normal;overflow-wrap:anywhere;line-height:1.1
+}
+.focus-chip .fp{
+  font-size:clamp(7px,calc(10px - var(--density,0px)),10px);
+  line-height:1.2;display:block!important;-webkit-line-clamp:unset!important;
+  overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;flex:1
+}
+.focus-chip.red{border-left-color:#d7263d;background:#fffafa}
+.focus-chip.green{border-left-color:#15913b;background:#fbfffc}
+.focus-chip.gold{border-left-color:#f0ad00;background:#fffdf7}
+.focus-chip.gray{border-left-color:#71808f;background:#fafbfc}
+.focus-add{display:none!important}
+.focus-empty{height:100%;display:flex;align-items:center;justify-content:center;border:1px dashed #9aafc4;border-radius:5px;color:#6a7c8e;font-size:10px}
+.focus-project textarea{height:38px}
+.focus-pm .pm-super-wrap{min-height:42px}
+@media(max-width:1250px){
+ .focus-summary{grid-template-columns:1.4fr 1.2fr .8fr .65fr .8fr 1fr 1.1fr}
+ .focus-body{grid-template-rows:68px minmax(175px,1.6fr) repeat(3,minmax(100px,1fr))}
+}
+
+
+/* V1.8 structured project-item criteria */
+.item-specific{display:none}
+.item-specific.active{display:block}
+.item-specific .modal-row{margin-bottom:2px}
+.focus-chip .meta{font-size:clamp(7px,calc(9px - var(--density,0px)),9px);line-height:1.25;margin:1px 0;overflow-wrap:anywhere}
+.focus-chip .meta b{font-weight:800;color:#233d58}
+.focus-chip .notes{margin-top:4px;padding-top:4px;border-top:1px solid #dce3ea}
+.item-chip .item-sub{font-size:7px;color:#617385;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div class="brand">NORTHGATE • PROJECT STATUS BOARD V1.8</div>
+  <button onclick="addCurrent()">+ Current Job</button><button onclick="exportData()">Export Backup</button>
+  <label class="btn">Import Backup<input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></label>
+  <button onclick="clearBoard()">Clear Board</button><button onclick="toggleDisplay()">Display Mode</button>
+  <div class="spacer"></div><div class="saved" id="saved">Not yet saved</div>
+</div>
+<div id="boardWrap"><main class="board" id="board">
+  <div class="grid-top">
+    <section class="section">
+      <div class="section-title">Current Jobs</div>
+      <table class="current"><thead><tr><th>Current Jobs</th><th>PM / Super</th><th>$ Value</th><th>PreCon</th><th>PCO Log</th><th>Critical Path</th><th>Electrical Self-Perform</th><th>Electrical Start Date</th><th>Buyout</th><th>Decisions</th><th>Delays</th><th></th></tr></thead><tbody id="currentBody"></tbody></table>
+      <button class="addrow edit-only" onclick="addCurrent()">+ Add Current Job</button>
+    </section>
+  </div>
+
+  <div class="bottom">
+    <div class="stack">
+      <section class="section"><div class="section-title">Projected Work</div><table class="compact projected"><thead><tr><th>Project</th><th>PM</th><th>$ Value</th><th>Estimated Date</th><th>Start Date</th><th>Scope / Notes</th><th>Contract</th><th>Self-Perform</th><th></th></tr></thead><tbody id="projectedBody"></tbody></table><button class="addrow edit-only" onclick="addProjected()">+ Add Projected Work</button></section>
+      <section class="section"><div class="section-title">Odd Jobs</div><table class="compact simple"><thead><tr><th>Job / Task</th><th>Target Date</th><th>Notes</th><th></th></tr></thead><tbody id="oddBody"></tbody></table><button class="addrow edit-only" onclick="addSimple('odd')">+ Add Odd Job</button></section>
+    </div>
+    <div class="stack">
+      <section class="section"><div class="section-title">Estimates • Bids</div><table class="compact bids"><thead><tr><th>Job</th><th>Date Rec'd</th><th>Sent / Return</th><th>Scope / Status</th><th></th></tr></thead><tbody id="bidsBody"></tbody></table><button class="addrow edit-only" onclick="addBid()">+ Add Estimate / Bid</button></section>
+      <section class="section"><div class="section-title">Manpower • Temporary Assignments</div><table class="compact manpower"><thead><tr><th>Person</th><th>Regular Assignment</th><th>Assist At</th><th>Date</th><th>Reason / Notes</th><th></th></tr></thead><tbody id="manpowerBody"></tbody></table><button class="addrow edit-only" onclick="addManpower()">+ Add Temporary Assignment</button></section>
+    </div>
+    <div class="stack">
+      <section class="section service"><div class="section-title">Electrical Service Calls</div><table class="compact simple"><thead><tr><th>Customer / Site</th><th>Date</th><th>Status / Follow-up</th><th></th></tr></thead><tbody id="serviceBody"></tbody></table><button class="addrow edit-only" onclick="addService()">+ Add Service Call</button></section>
+      <section class="section notes"><div class="mini-title">Follow-Ups / Admin Notes</div><textarea data-field="adminNotes" placeholder="Invoices, callbacks, reminders, decisions..."></textarea></section>
+      <section class="section notes"><div class="mini-title">General Board Notes</div><textarea data-field="generalNotes" placeholder="Free-form board notes..."></textarea></section>
+    </div>
+  </div>
+
+  <div class="board-footer">
+    <section class="section notes"><div class="mini-title">Get on Schedule</div><textarea data-field="scheduleNotes" placeholder="Add scheduling notes..."></textarea></section>
+    <section class="section notes"><div class="mini-title">Time Off</div><textarea data-field="timeOff" placeholder="Add upcoming time off..."></textarea></section>
+  </div>
+</main></div>
+
+
+
+<div id="jobFocus">
+  <div class="focus-head">
+    <h2 id="focusTitle">Job Details</h2>
+    <button type="button" onclick="closeJobFocus()">← Back to Board</button>
+  </div>
+  <div id="focusBody" class="focus-body"></div>
+</div>
+
+<dialog id="itemDialog" style="border:0;border-radius:10px;box-shadow:0 20px 60px #0006;padding:18px;min-width:430px;max-width:560px">
+<form onsubmit="saveItem(event)">
+<h3 id="itemDialogTitle" style="margin-top:0;color:#173f70">Add Item</h3>
+
+<label>Item / Title<input id="itemTitle" required maxlength="80" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px" placeholder="Short title shown on board"></label>
+
+<div id="fieldsCritical" class="item-specific">
+ <div class="modal-row">
+  <label>Start Date<input id="criticalStart" type="date" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px"></label>
+  <label>End Date<input id="criticalEnd" type="date" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px"></label>
+ </div>
+ <div class="modal-row">
+  <label>Status<input id="criticalStatus" maxlength="60" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px" placeholder="Planned, In Progress, Complete..."></label>
+  <label>Responsibility<input id="criticalResp" maxlength="80" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px" placeholder="PM, Superintendent, GC, Owner..."></label>
+ </div>
+</div>
+
+<div id="fieldsBuyout" class="item-specific">
+ <div class="modal-row">
+  <label>Date<input id="buyoutDate" type="date" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px"></label>
+  <label>Vendor<input id="buyoutVendor" maxlength="80" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px" placeholder="Vendor"></label>
+ </div>
+ <label>Status<input id="buyoutStatus" maxlength="60" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px" placeholder="Pending, Ordered, Complete..."></label>
+</div>
+
+<div id="fieldsDecisions" class="item-specific">
+ <div class="modal-row">
+  <label>Date<input id="decisionDate" type="date" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px"></label>
+  <label>Responsibility<input id="decisionResp" maxlength="80" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px" placeholder="Owner, GC, PM..."></label>
+ </div>
+ <label>Decision / Status<input id="decisionStatus" maxlength="120" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px" placeholder="Decision made or current status"></label>
+</div>
+
+<div id="fieldsDelays" class="item-specific">
+ <div class="modal-row">
+  <label>Date<input id="delayDate" type="date" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px"></label>
+  <label>Responsibility<input id="delayResp" maxlength="80" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px" placeholder="Responsible party"></label>
+ </div>
+ <label>Delay Duration<input id="delayDuration" maxlength="60" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px" placeholder="3 days, 2 weeks, TBD..."></label>
+</div>
+
+<div class="modal-row">
+ <label>Highlight<select id="itemColor" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px"><option value="blue">Blue</option><option value="green">Green</option><option value="gold">Gold</option><option value="red">Red</option><option value="gray">Gray</option></select></label>
+ <div></div>
+</div>
+<label>Notes<textarea id="itemDetails" style="border:1px solid #aab7c5;margin:4px 0 10px;padding:7px" placeholder="Additional notes and details"></textarea></label>
+<div class="modal-actions"><button id="itemDelete" type="button" onclick="deleteActiveItem()" style="display:none">Delete</button><div class="right"><button type="button" onclick="itemDialog.close()">Cancel</button><button type="submit">Save Item</button></div></div>
+</form></dialog>
+
+<dialog id="detailDialog" style="border:0;border-radius:10px;box-shadow:0 20px 60px #0006;padding:18px;min-width:360px;max-width:520px">
+<h3 id="detailHeading" style="margin:0;color:#173f70"></h3>
+<div id="detailMeta" style="font-size:10px;color:#657789;margin-top:4px"></div>
+<div id="detailBody" class="detail-body"></div>
+<div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="edit-only" onclick="editViewedItem()">Edit</button><button type="button" onclick="detailDialog.close()">Close</button></div>
+</dialog>
+<script>
+const KEY='northgate_project_status_board_v1';
+let data={current:[],projected:[],bids:[],odd:[],service:[],manpower:[],fields:{}};let activeItem={rowId:null,type:null,itemId:null};let viewedItem=null;let saveTimer;
+const uid=()=>Math.random().toString(36).slice(2,10); const esc=s=>(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+function blankCurrent(){return{id:uid(),job:'',pm:'',value:'',precon:false,pco:false,milestones:[],elecStart:'',self:false,buyoutItems:[],decisionItems:[],delayItems:[]}}
+function init(){try{const s=localStorage.getItem(KEY);if(s)data=JSON.parse(s)}catch(e){} if(!data.current.length) for(let i=0;i<7;i++)data.current.push(blankCurrent()); if(!data.projected.length)for(let i=0;i<6;i++)data.projected.push({id:uid()});if(!data.bids.length)for(let i=0;i<5;i++)data.bids.push({id:uid()});if(!data.odd.length)for(let i=0;i<4;i++)data.odd.push({id:uid()});if(!data.service.length)for(let i=0;i<5;i++)data.service.push({id:uid()});if(!data.manpower.length)for(let i=0;i<7;i++)data.manpower.push({id:uid()});render(); bindFields(); fitBoard();}
+function input(obj,key,type='text',ph=''){return `<input type="${type}" value="${esc(obj[key]||'')}" placeholder="${ph}" oninput="setVal('${obj.id}','${key}',this.value)">`}
+function area(obj,key,ph=''){return `<textarea placeholder="${ph}" oninput="setVal('${obj.id}','${key}',this.value)">${esc(obj[key]||'')}</textarea>`}
+function delBtn(type,id){return `<button class="rowdel" title="Delete row" onclick="delRow('${type}','${id}')">×</button>`}
+function checkbox(r,key){
+ const checked=(r[key]===true || r[key]==='true' || r[key]==='yes' || r[key]==='Yes' || r[key]==='x' || r[key]==='X')?'checked':'';
+ return `<input type="checkbox" ${checked} onchange="rset('${r.id}','${key}',this.checked)">`;
+}
+
+function textareaInput(r,key,ph=''){
+ const v=esc(r[key]||'');
+ return `<textarea placeholder="${ph}" oninput="rset('${r.id}','${key}',this.value)">${v}</textarea>`;
+}
+function pmSuperCell(r){
+ // Migrate the old combined PM/Super value into PM on first use.
+ if(r.pmName===undefined && r.superName===undefined){
+   r.pmName=r.pm||''; r.superName='';
+ }
+ return `<div class="pm-super-wrap"><input value="${esc(r.pmName||'')}" placeholder="PM" oninput="rset('${r.id}','pmName',this.value)"><div class="pm-super-divider"></div><input value="${esc(r.superName||'')}" placeholder="Super" oninput="rset('${r.id}','superName',this.value)"></div>`;
+}
+function render(){
+ currentBody.innerHTML=data.current.map(r=>`<tr><td class="job-cell">${textareaInput(r,'job','Project')}</td><td class="pm-super-cell">${pmSuperCell(r)}</td><td>${input(r,'value','text','$')}</td><td>${checkbox(r,'precon')}</td><td>${checkbox(r,'pco')}</td><td>${itemList(r,'critical')}</td><td>${checkbox(r,'self')}</td><td>${input(r,'elecStart','date')}</td><td>${itemList(r,'buyout')}</td><td>${itemList(r,'decisions')}</td><td>${itemList(r,'delays')}</td><td><button type="button" class="expand-job" title="Expand job" onclick="openJobFocus('${r.id}')">⛶</button>${delBtn('current',r.id)}</td></tr>`).join('');
+ projectedBody.innerHTML=data.projected.map(r=>`<tr><td>${input(r,'project','text','Project')}</td><td>${input(r,'pm')}</td><td>${input(r,'value')}</td><td>${input(r,'estimateDate','date')}</td><td>${input(r,'startDate','date')}</td><td>${area(r,'scope')}</td><td>${input(r,'contract')}</td><td>${input(r,'self')}</td><td>${delBtn('projected',r.id)}</td></tr>`).join('');
+ bidsBody.innerHTML=data.bids.map(r=>`<tr><td>${input(r,'job')}</td><td>${input(r,'received','date')}</td><td>${input(r,'sent','date')}</td><td>${area(r,'scope')}</td><td>${delBtn('bids',r.id)}</td></tr>`).join('');
+ oddBody.innerHTML=data.odd.map(r=>`<tr><td>${input(r,'name')}</td><td>${input(r,'date','date')}</td><td>${area(r,'notes')}</td><td>${delBtn('odd',r.id)}</td></tr>`).join('');
+ serviceBody.innerHTML=data.service.map(r=>`<tr><td>${input(r,'name')}</td><td>${input(r,'date','date')}</td><td>${area(r,'notes')}</td><td>${delBtn('service',r.id)}</td></tr>`).join('');
+ manpowerBody.innerHTML=data.manpower.map(r=>`<tr><td>${input(r,'person')}</td><td>${input(r,'regular')}</td><td>${input(r,'assist')}</td><td>${input(r,'date','date')}</td><td>${area(r,'notes')}</td><td>${delBtn('manpower',r.id)}</td></tr>`).join('');
+ document.querySelectorAll('[data-field]').forEach(el=>el.value=data.fields[el.dataset.field]||'');
+}
+function itemKey(type){return {critical:'milestones',buyout:'buyoutItems',decisions:'decisionItems',delays:'delayItems'}[type]}
+function typeLabel(type){return {critical:'Critical Path',buyout:'Buyout',decisions:'Decision',delays:'Delay'}[type]}
+function normalizeItems(r){
+ if(!Array.isArray(r.milestones))r.milestones=[];
+ for(const [oldKey,newKey] of [['buyout','buyoutItems'],['decisions','decisionItems'],['delays','delayItems']]){
+   if(!Array.isArray(r[newKey]))r[newKey]=[];
+   if(r[oldKey] && typeof r[oldKey]==='string' && !r[newKey].length){r[newKey].push({id:uid(),date:'',title:r[oldKey],details:'',color:'blue'});r[oldKey]=''}
+ }
+ if(typeof r.self!=='boolean')r.self=['true','yes','Yes','x','X'].includes(String(r.self));
+}
+function itemList(r,type){
+ normalizeItems(r); const key=itemKey(type);
+ let items=[...(r[key]||[])].sort((a,b)=>(a.startDate||a.date||'9999').localeCompare(b.startDate||b.date||'9999'));
+ const sub=(i)=> type==='critical'?(i.status||i.responsibility||''):type==='buyout'?(i.status||i.vendor||''):type==='decisions'?(i.decisionStatus||i.responsibility||''):(i.duration||i.responsibility||'');
+ return `<div class="item-list">${items.length?items.map(i=>`<button type="button" class="item-chip ${i.color||'blue'}" onclick="viewItem('${r.id}','${type}','${i.id}')">${(i.startDate||i.date)?`<div class="item-date">${formatDate(i.startDate||i.date)}</div>`:''}<div class="item-title">${esc(i.title||i.text||'Untitled')}</div>${sub(i)?`<div class="item-sub">${esc(sub(i))}</div>`:''}</button>`).join(''):`<span class="timeline-empty">No items</span>`}<button type="button" class="item-add edit-only" title="Add ${typeLabel(type)} item" onclick="openItem('${r.id}','${type}')">+</button></div>`
+}
+function formatDate(d){if(!d)return'';let [y,m,day]=d.split('-');return `${Number(m)}/${Number(day)}/${String(y).slice(2)}`}
+function findRow(id){for(const k of ['current','projected','bids','odd','service','manpower']){const r=data[k].find(x=>x.id===id);if(r)return r}}
+function setVal(id,key,val){const r=findRow(id);if(r){r[key]=val;queueSave()}}
+function rset(id,key,val){setVal(id,key,val);if(focusRowId===id&&key==='job')focusTitle.textContent=(val||'Untitled Job')+' — Job Details'}
+function bindFields(){document.querySelectorAll('[data-field]').forEach(el=>el.oninput=()=>{data.fields[el.dataset.field]=el.value;queueSave()})}
+function addCurrent(){data.current.push(blankCurrent());render();bindFields();queueSave()}
+function addProjected(){data.projected.push({id:uid()});render();bindFields();queueSave()}
+function addBid(){data.bids.push({id:uid()});render();bindFields();queueSave()}
+function addSimple(type){data[type].push({id:uid()});render();bindFields();queueSave()}
+function addService(){data.service.push({id:uid()});render();bindFields();queueSave()}
+function addManpower(){data.manpower.push({id:uid()});render();bindFields();queueSave()}
+function delRow(type,id){if(confirm('Delete this row?')){data[type]=data[type].filter(x=>x.id!==id);render();bindFields();queueSave()}}
+function getItem(rowId,type,itemId){const r=findRow(rowId);if(!r)return null;normalizeItems(r);return (r[itemKey(type)]||[]).find(x=>x.id===itemId)}
+function openItem(rowId,type,itemId=null){
+ activeItem={rowId,type,itemId}; const item=itemId?getItem(rowId,type,itemId):null;
+ itemDialogTitle.textContent=(item?'Edit ':'Add ')+typeLabel(type)+' Item';
+ itemTitle.value=item?.title||item?.text||'';
+ itemDetails.value=item?.details||'';
+ itemColor.value=item?.color||'blue';
+ document.querySelectorAll('.item-specific').forEach(x=>x.classList.remove('active'));
+ const panel={critical:fieldsCritical,buyout:fieldsBuyout,decisions:fieldsDecisions,delays:fieldsDelays}[type];if(panel)panel.classList.add('active');
+
+ if(type==='critical'){
+   criticalStart.value=item?.startDate||item?.date||'';
+   criticalEnd.value=item?.endDate||'';
+   criticalStatus.value=item?.status||'';
+   criticalResp.value=item?.responsibility||'';
+ }else if(type==='buyout'){
+   buyoutDate.value=item?.date||'';
+   buyoutVendor.value=item?.vendor||'';
+   buyoutStatus.value=item?.status||'';
+ }else if(type==='decisions'){
+   decisionDate.value=item?.date||'';
+   decisionResp.value=item?.responsibility||'';
+   decisionStatus.value=item?.decisionStatus||item?.status||'';
+ }else if(type==='delays'){
+   delayDate.value=item?.date||'';
+   delayResp.value=item?.responsibility||'';
+   delayDuration.value=item?.duration||'';
+ }
+ itemDelete.style.display=item?'inline-block':'none'; itemDialog.showModal();
+}
+function saveItem(e){
+ e.preventDefault();const r=findRow(activeItem.rowId);if(!r)return;normalizeItems(r);const key=itemKey(activeItem.type);
+ let payload={id:activeItem.itemId||uid(),title:itemTitle.value.trim(),details:itemDetails.value.trim(),color:itemColor.value};
+ if(activeItem.type==='critical'){
+   payload.startDate=criticalStart.value;payload.endDate=criticalEnd.value;payload.date=criticalStart.value;
+   payload.status=criticalStatus.value.trim();payload.responsibility=criticalResp.value.trim();
+ }else if(activeItem.type==='buyout'){
+   payload.date=buyoutDate.value;payload.vendor=buyoutVendor.value.trim();payload.status=buyoutStatus.value.trim();
+ }else if(activeItem.type==='decisions'){
+   payload.date=decisionDate.value;payload.responsibility=decisionResp.value.trim();payload.decisionStatus=decisionStatus.value.trim();
+ }else if(activeItem.type==='delays'){
+   payload.date=delayDate.value;payload.responsibility=delayResp.value.trim();payload.duration=delayDuration.value.trim();
+ }
+ if(activeItem.itemId){const idx=r[key].findIndex(x=>x.id===activeItem.itemId);if(idx>=0)r[key][idx]=payload}else r[key].push(payload);
+ r[key].sort((a,b)=>(a.startDate||a.date||'9999').localeCompare(b.startDate||b.date||'9999'));
+ itemDialog.close();render();bindFields();if(focusRowId)renderJobFocus();queueSave();
+}
+function itemMetaHTML(i,type){
+ const line=(label,val)=>val?`<div class="meta"><b>${label}:</b> ${esc(val)}</div>`:'';
+ if(type==='critical'){
+   const dates=i.startDate&&i.endDate?`${formatDate(i.startDate)} – ${formatDate(i.endDate)}`:(i.startDate?formatDate(i.startDate):(i.date?formatDate(i.date):''));
+   return `${dates?`<div class="fd">${dates}</div>`:''}${line('Status',i.status)}${line('Resp.',i.responsibility)}`;
+ }
+ if(type==='buyout')return `${i.date?`<div class="fd">${formatDate(i.date)}</div>`:''}${line('Vendor',i.vendor)}${line('Status',i.status)}`;
+ if(type==='decisions')return `${i.date?`<div class="fd">${formatDate(i.date)}</div>`:''}${line('Responsibility',i.responsibility)}${line('Decision / Status',i.decisionStatus||i.status)}`;
+ if(type==='delays')return `${i.date?`<div class="fd">${formatDate(i.date)}</div>`:''}${line('Responsibility',i.responsibility)}${line('Delay',i.duration)}`;
+ return '';
+}
+function viewItem(rowId,type,itemId){
+ const item=getItem(rowId,type,itemId);if(!item)return;viewedItem={rowId,type,itemId};
+ detailHeading.textContent=item.title||item.text||'Untitled';
+ let meta=[];
+ if(type==='critical'){
+   if(item.startDate||item.date)meta.push('Start: '+formatDate(item.startDate||item.date));
+   if(item.endDate)meta.push('End: '+formatDate(item.endDate));
+   if(item.status)meta.push('Status: '+item.status);
+   if(item.responsibility)meta.push('Responsibility: '+item.responsibility);
+ }else if(type==='buyout'){
+   if(item.vendor)meta.push('Vendor: '+item.vendor);if(item.status)meta.push('Status: '+item.status);
+ }else if(type==='decisions'){
+   if(item.responsibility)meta.push('Responsibility: '+item.responsibility);if(item.decisionStatus||item.status)meta.push('Decision / Status: '+(item.decisionStatus||item.status));
+ }else if(type==='delays'){
+   if(item.responsibility)meta.push('Responsibility: '+item.responsibility);if(item.duration)meta.push('Delay Duration: '+item.duration);
+ }
+ detailMeta.textContent=[typeLabel(type),...meta].join(' • ');
+ detailBody.textContent=item.details||'No additional notes entered.';detailDialog.showModal();
+}
+function editViewedItem(){if(!viewedItem)return;detailDialog.close();openItem(viewedItem.rowId,viewedItem.type,viewedItem.itemId)}
+function deleteActiveItem(){
+ if(!activeItem.itemId||!confirm('Delete this item?'))return;const r=findRow(activeItem.rowId);const key=itemKey(activeItem.type);
+ r[key]=(r[key]||[]).filter(x=>x.id!==activeItem.itemId);itemDialog.close();render();bindFields();if(focusRowId)renderJobFocus();queueSave();
+}
+
+let focusRowId=null;
+function focusItemList(r,type){
+ normalizeItems(r);const key=itemKey(type);
+ const items=[...(r[key]||[])].sort((a,b)=>(a.startDate||a.date||'9999').localeCompare(b.startDate||b.date||'9999'));
+ if(!items.length)return `<div class="focus-empty">No ${typeLabel(type)} items</div>`;
+ const count=items.length;
+ const density=Math.max(0,Math.min(4,(count-4)*0.65));
+ return `<div class="focus-items" style="--count:${count};--density:${density}px">${items.map(i=>`<button type="button" class="focus-chip ${i.color||'blue'}" onclick="viewItem('${r.id}','${type}','${i.id}')">${itemMetaHTML(i,type)}<div class="ft">${esc(i.title||i.text||'Untitled')}</div>${i.details?`<div class="fp notes"><b>Notes:</b> ${esc(i.details)}</div>`:''}</button>`).join('')}</div>`;
+}
+function openJobFocus(id){
+ focusRowId=id;renderJobFocus();jobFocus.classList.add('open');
+}
+function closeJobFocus(){jobFocus.classList.remove('open');focusRowId=null;render();bindFields()}
+function renderJobFocus(){
+ const r=findRow(focusRowId);if(!r){closeJobFocus();return} normalizeItems(r);
+ focusTitle.textContent=(r.job||'Untitled Job')+' — Job Details';
+ focusBody.innerHTML=`
+ <div class="focus-summary">
+   <section class="focus-card focus-project"><h3>Current Job</h3>${textareaInput(r,'job','Project')}</section>
+   <section class="focus-card focus-pm"><h3>PM / Superintendent</h3>${pmSuperCell(r)}</section>
+   <section class="focus-card focus-value"><h3>$ Value</h3>${input(r,'value','text','$')}</section>
+   <section class="focus-card focus-flag-card"><label class="focus-flag">PreCon ${checkbox(r,'precon')}</label></section>
+   <section class="focus-card focus-flag-card"><label class="focus-flag">PCO Log ${checkbox(r,'pco')}</label></section>
+   <section class="focus-card focus-flag-card"><label class="focus-flag">Electrical Self-Perform ${checkbox(r,'self')}</label></section>
+   <section class="focus-card focus-flag-card"><label class="focus-flag">Electrical Start ${input(r,'elecStart','date')}</label></section>
+ </div>
+ <section class="focus-card focus-section focus-critical">
+   <div class="focus-section-head"><h3>Critical Path</h3><button type="button" class="section-add edit-only" onclick="openItem('${r.id}','critical')">+ Add Milestone</button></div>
+   ${focusItemList(r,'critical')}
+ </section>
+ <section class="focus-card focus-section focus-buyout">
+   <div class="focus-section-head"><h3>Buyout</h3><button type="button" class="section-add edit-only" onclick="openItem('${r.id}','buyout')">+ Add Buyout Item</button></div>
+   ${focusItemList(r,'buyout')}
+ </section>
+ <section class="focus-card focus-section focus-decisions">
+   <div class="focus-section-head"><h3>Decisions</h3><button type="button" class="section-add edit-only" onclick="openItem('${r.id}','decisions')">+ Add Decision</button></div>
+   ${focusItemList(r,'decisions')}
+ </section>
+ <section class="focus-card focus-section focus-delays">
+   <div class="focus-section-head"><h3>Delays</h3><button type="button" class="section-add edit-only" onclick="openItem('${r.id}','delays')">+ Add Delay</button></div>
+   ${focusItemList(r,'delays')}
+ </section>`;
+}
+
+
+function queueSave(){clearTimeout(saveTimer);saved.textContent='Saving…';saveTimer=setTimeout(saveNow,250)}
+function saveNow(){localStorage.setItem(KEY,JSON.stringify(data));saved.textContent='Saved locally • '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
+function exportData(){saveNow();const blob=new Blob([JSON.stringify({version:1,exported:new Date().toISOString(),data},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Northgate_Project_Status_Board_Backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);data=parsed.data||parsed;saveNow();render();bindFields();alert('Backup imported successfully.')}catch(err){alert('That file could not be imported.')}};reader.readAsText(f);e.target.value=''}
+function clearBoard(){if(!confirm('Clear all board data? Export a backup first if you may need it.'))return;localStorage.removeItem(KEY);data={current:[],projected:[],bids:[],odd:[],service:[],manpower:[],fields:{}};init();saveNow()}
+function toggleDisplay(){document.body.classList.toggle('display');if(document.body.classList.contains('display')){document.documentElement.requestFullscreen?.().catch(()=>{});}else{document.exitFullscreen?.().catch(()=>{});}setTimeout(fitBoard,100)}
+function fitBoard(){if(!document.body.classList.contains('display')){board.style.transform='';boardWrap.style.height='';return}const pad=0,w=board.offsetWidth,h=board.offsetHeight,scale=Math.min((window.innerWidth-pad)/w,(window.innerHeight-pad)/h);board.style.transform=`scale(${scale})`;boardWrap.style.width=(w*scale)+'px';boardWrap.style.height=(h*scale)+'px'}
+window.addEventListener('resize',fitBoard);document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('display');fitBoard()});
+init();
+</script>
+</body></html>
